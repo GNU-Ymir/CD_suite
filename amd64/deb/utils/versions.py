@@ -240,4 +240,13 @@ STAGES: dict[str, CxxStage | BootstrapStage] = {
         ubuntu_version=UBUNTU_FOR_GCC15,
         gyllir=GyllirSpec(gyc="15_1.14.4", compile_with="15", gyllir_version="1.15.0", ubuntu_version=UBUNTU_FOR_GCC15, prev_gyllir="1.11.0"),
     ),
+    "bootstrap_v1.15.0": BootstrapStage (
+        # target gcc-15, compiled with gcc-15, both on ubuntu 26.04. bootstrap 1.15.0 pins std
+        # 4.1.1, which ymir1 links and gyc 1.14.4's .deb already bundles - nothing to build first.
+        prev_gyc="15_1.14.4",
+        prev_gyllir="1.15.0",
+        versions=GycVersions (compiler="15", target="15", ymir="1.15.0", bootstrap="1.15.0", midgard="4.2.0"),
+        ubuntu_version=UBUNTU_FOR_GCC15,
+        # No gyllir release after 1.15.0 (already built by bootstrap_v1.14.4).
+    ),
 }
