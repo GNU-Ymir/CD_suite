@@ -36,6 +36,10 @@ RUN git clone https://github.com/GNU-Ymir/Gyllir.git .
 RUN git fetch --all --tags
 RUN git checkout "${GYLLIR_VERSION}"
 
+# A tree pinning a [compiler] release would have the bootstrap gyllir download it: built with the
+# gyc.deb installed above instead, the top level string of the override replacing that table.
+RUN if grep -q '^\[compiler\]' gyllir.toml; then printf 'compiler = "gyc"\n' > gyllir.toml.override; fi
+
 # Only the gyllir binary that goes into the .deb is built here. Upstream's own CI is what gates a
 # Gyllir release on its test suite; this pipeline packages an already-tagged release, so building
 # and running gyllir.test (`gyllir test --dry`, then `./gyllir.test -sf`) only cost build time.
