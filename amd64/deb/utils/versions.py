@@ -304,4 +304,13 @@ STAGES: dict[str, CxxStage | BootstrapStage | BrokkrStage] = {
         # built with this gyc instead (see jobs/gyllir_self_build).
         gyllir=GyllirSpec(gyc="15_1.18.0", compile_with="15", gyllir_version="1.18.1", ubuntu_version=UBUNTU_FOR_GCC15, prev_gyllir="1.15.0"),
     ),
+    "brokkr_v1.19.2": BrokkrStage (
+        # the first stage of every 1.19.* release builds with gyc 1.18.0, the 1.18.* brokkr being
+        # skipped as the 1.(N-1).* patches of the gyc chain are.
+        version="1.19.2",
+        stage0="gyc-15_1.18.0",
+        prev_gyllir="1.18.1",
+        llvm="21",
+        ubuntu_version=UBUNTU_FOR_GCC15,
+    ),
 }
