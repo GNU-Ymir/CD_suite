@@ -7,14 +7,16 @@ import utils.cxx
 import utils.gyllir
 import utils.bootstrap
 import utils.brokkr
+import utils.prune
 from utils.versions import STAGES, CxxStage, BootstrapStage, BrokkrStage
 
 class Builder:
 
-    def __init__ (self, config):
+    def __init__ (self, config, prune: bool = False):
         with open(config, 'r') as file :
             self._cfg = yaml.safe_load (file)
             self._versions = self._cfg ["ymir_versions"]
+        self._prune = prune
 
 
     def run (self):
@@ -43,6 +45,7 @@ class Builder:
                 ).run ()
             elif isinstance (stage, BrokkrStage):
                 utils.brokkr.BrokkrBuilder (stage).run ()
+                self.prune ()
                 continue
 
             if stage.gyllir is not None:
@@ -62,3 +65,9 @@ class Builder:
                         gyllir_version=stage.gyllir.gyllir_version,
                         ubuntu_version=stage.gyllir.ubuntu_version,
                     ).run ()
+
+            self.prune ()
+
+    def prune (self):
+        if self._prune:
+            utils.prune.nuke ()

@@ -21,8 +21,11 @@ Docker-based pipeline that builds the amd64 Debian packages for the Ymir toolcha
 ## Usage
 
 ```bash
-uv run main.py config.yaml
+uv run main.py config.yaml [--prune]
 ```
+
+`--prune` empties the docker daemon after each stage, but for the `gyc:gcc_clone_*` images: every
+image, stopped container and build cache goes, those of other projects too.
 
 `config.yaml` lists which ymir versions to build, e.g.:
 

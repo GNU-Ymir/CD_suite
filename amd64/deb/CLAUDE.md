@@ -22,6 +22,11 @@ stale for this directory.
 uv run main.py config.yaml
 ```
 
+`--prune` empties the docker daemon after each stage (`utils/prune.py`, as `runners.sh nuke` of
+the actions runner): every buildx build cache, stopped container and image but the
+`gyc:gcc_clone_*` ones each gyc stage starts from. A pruned stage rebuilds from scratch, but a
+whole chain keeps a GCC build tree per stage otherwise, far more than the disk holds.
+
 `main.py` just reads the given YAML config and hands it to `utils/builder.py`'s `Builder`, which
 loops over `ymir_versions` and dispatches to the right builder class. Output `.deb` files land in
 `results/`.
