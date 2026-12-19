@@ -10,7 +10,7 @@ upstream GCC release branch is assumed to exist and is not checked here.
 import subprocess
 import sys
 
-from utils.versions import STAGES, BootstrapStage, CxxStage
+from utils.versions import STAGES, BootstrapStage, BrokkrStage, CxxStage
 
 GYMIR_REPO = "https://github.com/GNU-Ymir/gymir.git"
 BOOTSTRAP_REPO = "https://github.com/GNU-Ymir/bootstrap.git"
@@ -31,6 +31,9 @@ def collect_refs() -> set[tuple[str, str]]:
             refs.add((YRUNTIME_REPO, stage.versions.midgard))
             if stage.versions.bootstrap_midgard is not None:
                 refs.add((YRUNTIME_REPO, stage.versions.bootstrap_midgard))
+        elif isinstance(stage, BrokkrStage):
+            refs.add((BOOTSTRAP_REPO, stage.version))
+            continue
 
         # gyllir_version is the tag both jobs/gyllir_build and jobs/gyllir_self_build check
         # out of the Gyllir repo. prev_gyllir is not checked: it names an already-built .deb

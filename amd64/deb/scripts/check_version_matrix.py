@@ -13,7 +13,7 @@ import sys
 
 import yaml
 
-from utils.versions import STAGES, BootstrapStage, CxxStage
+from utils.versions import STAGES, BootstrapStage, BrokkrStage, CxxStage
 
 
 def produced_identifiers(name: str, stage: CxxStage | BootstrapStage) -> tuple[str, str | None]:
@@ -30,18 +30,45 @@ def produced_identifiers(name: str, stage: CxxStage | BootstrapStage) -> tuple[s
     return gyc_id, gyllir_id
 
 
+def compiler_debs() -> dict[str, str]:
+    """The compiler .debs of results/ a BrokkrStage.stage0 can name, without their _amd64.deb,
+    each mapped to the stage producing it."""
+    debs: dict[str, str] = {}
+    for name, stage in STAGES.items():
+        if isinstance(stage, BrokkrStage):
+            debs[f"brokkr_{stage.version}"] = name
+        else:
+            debs[f"gyc-{produced_identifiers(name, stage)[0]}"] = name
+    return debs
+
+
 def main() -> int:
     errors: list[str] = []
 
     gyc_ids: dict[str, str] = {}
     gyllir_ids: dict[str, str] = {}
     for name, stage in STAGES.items():
+        if isinstance(stage, BrokkrStage):
+            continue
         gyc_id, gyllir_id = produced_identifiers(name, stage)
         gyc_ids[gyc_id] = name
         if gyllir_id is not None:
             gyllir_ids[gyllir_id] = name
 
+    compilers = compiler_debs()
     for name, stage in STAGES.items():
+        if isinstance(stage, BrokkrStage):
+            if stage.stage0 not in compilers:
+                errors.append(
+                    f"{name}: stage0={stage.stage0!r} does not match any stage's "
+                    f"produced compiler .deb ({sorted(compilers)})"
+                )
+            if stage.prev_gyllir not in gyllir_ids:
+                errors.append(
+                    f"{name}: prev_gyllir={stage.prev_gyllir!r} does not match any stage's "
+                    f"produced gyllir identifier ({sorted(gyllir_ids)})"
+                )
+            continue
         if not isinstance(stage, BootstrapStage):
             continue
         if stage.prev_gyc not in gyc_ids:

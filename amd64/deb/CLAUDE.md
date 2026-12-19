@@ -9,6 +9,8 @@ Docker-based build pipeline that produces the `.deb` packages for the Ymir toolc
 - `gyc-<major>` — the GNU Ymir compiler (a GCC frontend, from the `gymir` repo)
 - `gyllir` — the Ymir package manager
 - the Midgard standard library, bundled into the `gyc` package
+- `brokkr` — the LLVM compiler that replaced gyc after 1.18.0, built from the `bootstrap` repo with
+  its midgard bundled in
 
 It replaced an older Vagrant/VirtualBox-based workflow (see git history around
 "change: change vagrant to docker"); the root `README.md` still documents that old workflow and is
@@ -52,6 +54,7 @@ compatibility fact about each ymir release, not something meant to be tuned per 
   version against it.
 - `utils.gyllir.GyllirBuilder` — builds `gyllir` against a given already-built `gyc.deb`. Runs
   after every stage above.
+- `utils.brokkr.BrokkrBuilder` — builds every `brokkr_vX.Y.Z` stage (`BrokkrStage`), see below.
 
 ## Version knobs per stage — don't conflate them
 
@@ -128,6 +131,22 @@ stage's output, and (if built) a `GyllirSpec` with its own `compile_with`/
 `ubuntu_version` (target major and its matching ubuntu). Leave `gyllir` unset when no new Gyllir
 release goes with the stage (e.g. `bootstrap_v1.6.0` through `bootstrap_v1.9.1` all keep using the
 gyllir 1.8.0 built by `bootstrap_v1.5.3`) — `prev_gyllir` then keeps naming that older build.
+
+## Brokkr stages
+
+From 1.18.1 on a release of the `bootstrap` repo is `brokkr_<version>_amd64.deb`, no longer a gyc.
+`jobs/brokkr_build/Dockerfile` replays the three stages of the tag's own `Dockerfile`: the compiler
+`BrokkrStage.stage0` names (a `gyc-…` or a `brokkr_…` .deb of `results/`, what the tag's
+`.github/scripts/stage0-version.sh` prints) builds brokkr, which builds midgard, and that pair
+builds both again. Upstream has gyllir download that compiler from its `[compiler]` table; here it is
+installed from `results/` and named by `[compiler] bin` in `gyllir.toml.override`. The midgard of
+`wasm32-wasip1` released beside the .deb is not built.
+
+The gyllir driving it is the tag's `GYLLIR_VERSION` (1.18.1 for 1.19.x, the first with path
+targets is 1.18.0), built by `bootstrap_v1.18.0` with gyc 1.18.0. Upstream builds it with brokkr
+1.18.0, a release of the archived `GNU-Ymir/brokkr` repo that this chain skips:
+`jobs/gyllir_self_build` writes `compiler = "gyc"` into `gyllir.toml.override` whenever the tree
+pins a `[compiler]` release, which the bootstrap gyllir would otherwise try to download.
 
 ## Gotchas
 

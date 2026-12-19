@@ -72,6 +72,30 @@ class BootstrapStage:
     gyllir: GyllirSpec | None = None
 
 
+@dataclass(frozen=True)
+class BrokkrStage:
+    """A brokkr_vX.Y.Z stage (utils.brokkr.BrokkrBuilder): a GNU-Ymir/bootstrap tag built in the
+    three stages of its release (jobs/brokkr_build): stage0 builds brokkr, which builds midgard,
+    and that pair builds both again.
+
+    - version: the bootstrap tag, the version of the produced brokkr_<version>_amd64.deb.
+    - stage0: the .deb of results/ the first stage builds with, named without its _amd64.deb: a
+      gyc ("gyc-15_1.18.0") or an earlier brokkr ("brokkr_1.19.2"). The tag's
+      .github/scripts/stage0-version.sh says which.
+    - prev_gyllir: the gyllir .deb of results/ driving the build (the tag's GYLLIR_VERSION).
+    - llvm: the LLVM major brokkr is built against (the tag's LLVM_VERSION).
+    """
+    version: str
+    stage0: str
+    prev_gyllir: str
+    llvm: str
+    ubuntu_version: str
+
+    @property
+    def stage0_compiler(self) -> str:
+        return "gyc" if self.stage0.startswith("gyc-") else "brokkr"
+
+
 # Ubuntu base image is picked per GCC major: 13.x needs ubuntu 24.04 (ubuntu 26.04's libs are
 # too new to build/run gcc-13 against), 15.x uses ubuntu 26.04.
 UBUNTU_FOR_GCC13 = "24.04"
@@ -80,7 +104,7 @@ UBUNTU_FOR_GCC15 = "26.04"
 # The global version matrix: one entry per ymir_versions key config.yaml can select, in dependency
 # order. Enable a stage in config.yaml only once everything it depends on already has a .deb
 # sitting in results/ (see CLAUDE.md's "The version chain").
-STAGES: dict[str, CxxStage | BootstrapStage] = {
+STAGES: dict[str, CxxStage | BootstrapStage | BrokkrStage] = {
     "cxx_version": CxxStage (
         # target gcc-13, compiled with gcc-13, both on ubuntu 24.04
         target="13",

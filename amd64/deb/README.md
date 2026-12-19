@@ -5,6 +5,7 @@ Docker-based pipeline that builds the amd64 Debian packages for the Ymir toolcha
 - `gyc-<gcc-major>` — the GNU Ymir compiler (a GCC frontend), bundled with the Midgard standard
   library
 - `gyllir` — the Ymir package manager
+- `brokkr` — the LLVM compiler following gyc 1.18.0, bundled with the Midgard standard library
 
 > This replaces the older Vagrant/VirtualBox-based workflow described in the repository root
 > `README.md`, which no longer applies to this directory.
@@ -75,4 +76,6 @@ practice, GCC 13.2.0 pairs with Ubuntu 24.04 and GCC 15.2.0 pairs with Ubuntu 26
 - `jobs/clone_gcc/` — shared base image that bare-clones `gcc.git`
 - `jobs/cxx_build/`, `jobs/bootstrap_build/` — build the ymir-enabled GCC compiler
 - `jobs/gyllir_build/` — builds the `gyllir` package manager against an already-built compiler
+- `jobs/brokkr_build/` — builds `brokkr` in the three stages of its release, from a gyc or brokkr
+  of `results/`
 - `results/` — output `.deb` files (gitignored)

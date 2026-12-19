@@ -6,7 +6,8 @@ import os
 import utils.cxx
 import utils.gyllir
 import utils.bootstrap
-from utils.versions import STAGES, CxxStage, BootstrapStage
+import utils.brokkr
+from utils.versions import STAGES, CxxStage, BootstrapStage, BrokkrStage
 
 class Builder:
 
@@ -40,6 +41,9 @@ class Builder:
                     versions=stage.versions,
                     ubuntu_version=stage.ubuntu_version,
                 ).run ()
+            elif isinstance (stage, BrokkrStage):
+                utils.brokkr.BrokkrBuilder (stage).run ()
+                continue
 
             if stage.gyllir is not None:
                 if stage.gyllir.prev_gyllir is not None:
