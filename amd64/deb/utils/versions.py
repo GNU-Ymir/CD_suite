@@ -269,4 +269,15 @@ STAGES: dict[str, CxxStage | BootstrapStage] = {
         ubuntu_version=UBUNTU_FOR_GCC15,
         # No gyllir release after 1.15.0 (already built by bootstrap_v1.14.4).
     ),
+    "bootstrap_v1.18.0": BootstrapStage (
+        # target gcc-15, compiled with gcc-15, both on ubuntu 26.04. bootstrap 1.18.0 pins std
+        # 4.4.3, which ymir1 links and gyc 1.17.0's .deb already bundles - nothing to build first.
+        prev_gyc="15_1.17.0",
+        prev_gyllir="1.15.0",
+        versions=GycVersions (compiler="15", target="15", ymir="1.18.0", bootstrap="1.18.0", midgard="4.4.4"),
+        ubuntu_version=UBUNTU_FOR_GCC15,
+        # gyllir 1.18.1, the one the brokkr releases build with, pins brokkr 1.18.0 as its compiler:
+        # built with this gyc instead (see jobs/gyllir_self_build).
+        gyllir=GyllirSpec(gyc="15_1.18.0", compile_with="15", gyllir_version="1.18.1", ubuntu_version=UBUNTU_FOR_GCC15, prev_gyllir="1.15.0"),
+    ),
 }
