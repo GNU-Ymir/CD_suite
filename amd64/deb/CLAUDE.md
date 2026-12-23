@@ -145,13 +145,19 @@ From 1.18.1 on a release of the `bootstrap` repo is `brokkr_<version>_amd64.deb`
 `.github/scripts/stage0-version.sh` prints) builds brokkr, which builds midgard, and that pair
 builds both again. Upstream has gyllir download that compiler from its `[compiler]` table; here it is
 installed from `results/` and named by `[compiler] bin` in `gyllir.toml.override`. The midgard of
-`wasm32-wasip1` released beside the .deb is not built.
+`wasm32-wasip1` released beside the .deb is not built. The release midgard is built `--release` from
+1.20.0 on, as upstream does; `midgard_release=False` turns it off for 1.19.*, whose brokkr refuses
+the `-O3` gyllir would then give twice.
 
 The gyllir driving it is the tag's `GYLLIR_VERSION` (1.18.1 for 1.19.x, the first with path
-targets is 1.18.0), built by `bootstrap_v1.18.0` with gyc 1.18.0. Upstream builds it with brokkr
+targets is 1.18.0), built by `bootstrap_v1.18.0` with gyc 1.18.0. From 1.20.0 on it is 1.20.1,
+which no earlier stage builds: `brokkr_v1.20.0`'s `BrokkrStage.gyllir` builds it first, from the same
+gyc 1.18.0, driven by gyllir 1.18.1 (a brokkr stage's `gyllir` is built before its brokkr, unlike the
+bootstrap stages' which follow). Upstream builds it with brokkr
 1.18.0, a release of the archived `GNU-Ymir/brokkr` repo that this chain skips:
-`jobs/gyllir_self_build` writes `compiler = "gyc"` into `gyllir.toml.override` whenever the tree
-pins a `[compiler]` release, which the bootstrap gyllir would otherwise try to download.
+`jobs/gyllir_self_build` names gyc in `gyllir.toml.override` whenever the tree pins a `[compiler]`
+release, which the bootstrap gyllir would otherwise try to download: as `[compiler] bin` when that
+gyllir is 1.17.0 or later, as the `compiler = "gyc"` string the earlier ones read otherwise.
 
 ## Gotchas
 

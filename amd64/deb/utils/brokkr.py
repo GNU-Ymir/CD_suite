@@ -39,6 +39,7 @@ class BrokkrBuilder:
                 "LLVM_VERSION": self.stage.llvm,
                 "BROKKR_VERSION": self.stage.version,
                 "STAGE0_COMPILER": self.stage.stage0_compiler,
+                "MIDGARD_RELEASE_FLAGS": "--release" if self.stage.midgard_release else "",
             }
         )
 

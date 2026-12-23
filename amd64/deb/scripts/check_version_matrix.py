@@ -49,6 +49,8 @@ def main() -> int:
     gyllir_ids: dict[str, str] = {}
     for name, stage in STAGES.items():
         if isinstance(stage, BrokkrStage):
+            if stage.gyllir is not None:
+                gyllir_ids[stage.gyllir.gyllir_version] = name
             continue
         gyc_id, gyllir_id = produced_identifiers(name, stage)
         gyc_ids[gyc_id] = name

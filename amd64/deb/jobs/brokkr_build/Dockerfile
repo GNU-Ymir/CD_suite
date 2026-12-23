@@ -2,6 +2,7 @@ ARG UBUNTU_VERSION="26.04"
 ARG LLVM_VERSION="21"
 ARG BROKKR_VERSION
 ARG STAGE0_COMPILER
+ARG MIDGARD_RELEASE_FLAGS
 
 # The three stages of a release of the GNU-Ymir/bootstrap repository, from its own Dockerfile:
 #   stage0  STAGE0_COMPILER (gyc or brokkr), installed from compiler.deb, builds brokkr
@@ -9,8 +10,9 @@ ARG STAGE0_COMPILER
 #   stage2  that pair builds both again: the .deb exported
 # compiler.deb and gyllir.deb are copied in from results/ by BrokkrBuilder, where upstream has
 # gyllir download the compiler its [compiler] table pins. The wasm midgard is not built.
-# Up to 1.19.* midgard is not built --release: gyllir adds a -O3 to the one of its flags, and the
-# brokkr of those tags refuses an option given twice.
+# MIDGARD_RELEASE_FLAGS is what the release midgard is built with, --release from 1.20.0 on. Up to
+# 1.19.* it is empty: gyllir adds a -O3 to the one of its flags, and the brokkr of those tags refuses
+# an option given twice.
 FROM ubuntu:${UBUNTU_VERSION} AS toolchain
 
 ARG LLVM_VERSION
@@ -46,17 +48,25 @@ RUN printf '[compiler]\nbin = "%s"\n' "$STAGE0_COMPILER" > gyllir.toml.override 
     && tools/make-deb.sh /deb/stage0
 
 FROM stage0 AS stage1
+
+ARG MIDGARD_RELEASE_FLAGS
+
 RUN dpkg -i /deb/stage0/*.deb \
     && printf '[compiler]\nbin = "brokkr"\n' > gyllir.toml.override \
     && sh tools/set-version.sh \
-    && for t in gymidgard_release gymidgard_debug gymidgard_tests; do gyllir build "midgard.$t" || exit 1; done \
+    && gyllir build midgard.gymidgard_release ${MIDGARD_RELEASE_FLAGS} \
+    && for t in gymidgard_debug gymidgard_tests; do gyllir build "midgard.$t" || exit 1; done \
     && tools/make-deb.sh /deb/stage1 --with-midgard
 
 FROM stage1 AS stage2
+
+ARG MIDGARD_RELEASE_FLAGS
+
 RUN dpkg -i /deb/stage1/*.deb \
     && rm -rf ymirc/.target brokkr/.target midgard/.target \
     && gyllir build brokkr --release \
-    && for t in gymidgard_release gymidgard_debug gymidgard_tests; do gyllir build "midgard.$t" || exit 1; done \
+    && gyllir build midgard.gymidgard_release ${MIDGARD_RELEASE_FLAGS} \
+    && for t in gymidgard_debug gymidgard_tests; do gyllir build "midgard.$t" || exit 1; done \
     && tools/make-deb.sh /deb/release --with-midgard
 
 FROM scratch AS export

@@ -33,6 +33,8 @@ def collect_refs() -> set[tuple[str, str]]:
                 refs.add((YRUNTIME_REPO, stage.versions.bootstrap_midgard))
         elif isinstance(stage, BrokkrStage):
             refs.add((BOOTSTRAP_REPO, stage.version))
+            if stage.gyllir is not None:
+                refs.add((GYLLIR_REPO, stage.gyllir.gyllir_version))
             continue
 
         # gyllir_version is the tag both jobs/gyllir_build and jobs/gyllir_self_build check

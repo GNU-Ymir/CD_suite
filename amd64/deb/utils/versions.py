@@ -84,12 +84,18 @@ class BrokkrStage:
       .github/scripts/stage0-version.sh says which.
     - prev_gyllir: the gyllir .deb of results/ driving the build (the tag's GYLLIR_VERSION).
     - llvm: the LLVM major brokkr is built against (the tag's LLVM_VERSION).
+    - gyllir: when the tag's GYLLIR_VERSION is not already built by an earlier stage, the gyllir
+      built first, in this stage, from a gyc of results/ (see GyllirSpec).
+    - midgard_release: whether the release midgard is built --release, as the tag's Dockerfile does
+      from 1.20.0 on. False up to 1.19.*, whose brokkr refuses the -O3 gyllir then gives twice.
     """
     version: str
     stage0: str
     prev_gyllir: str
     llvm: str
     ubuntu_version: str
+    gyllir: GyllirSpec | None = None
+    midgard_release: bool = True
 
     @property
     def stage0_compiler(self) -> str:
@@ -312,5 +318,17 @@ STAGES: dict[str, CxxStage | BootstrapStage | BrokkrStage] = {
         prev_gyllir="1.18.1",
         llvm="21",
         ubuntu_version=UBUNTU_FOR_GCC15,
+        midgard_release=False,
+    ),
+    "brokkr_v1.20.0": BrokkrStage (
+        # stage0 is the last 1.19.* brokkr (stage0-version.sh). The tag's GYLLIR_VERSION 1.20.1 pins
+        # brokkr 1.19.1 as its compiler: built with gyc 1.18.0 instead, like the 1.18.1 gyllir above,
+        # and driven by the bootstrap gyllir 1.18.1 (see jobs/gyllir_self_build).
+        version="1.20.0",
+        stage0="brokkr_1.19.2",
+        prev_gyllir="1.20.1",
+        llvm="21",
+        ubuntu_version=UBUNTU_FOR_GCC15,
+        gyllir=GyllirSpec(gyc="15_1.18.0", compile_with="15", gyllir_version="1.20.1", ubuntu_version=UBUNTU_FOR_GCC15, prev_gyllir="1.18.1"),
     ),
 }

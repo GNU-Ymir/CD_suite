@@ -37,8 +37,15 @@ RUN git fetch --all --tags
 RUN git checkout "${GYLLIR_VERSION}"
 
 # A tree pinning a [compiler] release would have the bootstrap gyllir download it: built with the
-# gyc.deb installed above instead, the top level string of the override replacing that table.
-RUN if grep -q '^\[compiler\]' gyllir.toml; then printf 'compiler = "gyc"\n' > gyllir.toml.override; fi
+# gyc.deb installed above instead, named by the override replacing that table. The bootstrap gyllir
+# reads it as `[compiler] bin` from 1.17.0 on, where it refuses the top level string it read before.
+RUN if grep -q '^\[compiler\]' gyllir.toml; then \
+        if dpkg --compare-versions "$(dpkg-query -W -f='${Version}' gyllir)" ge 1.17.0; then \
+            printf '[compiler]\nbin = "gyc"\n' > gyllir.toml.override; \
+        else \
+            printf 'compiler = "gyc"\n' > gyllir.toml.override; \
+        fi; \
+    fi
 
 # Only the gyllir binary that goes into the .deb is built here. Upstream's own CI is what gates a
 # Gyllir release on its test suite; this pipeline packages an already-tagged release, so building
